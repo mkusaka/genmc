@@ -87,7 +87,7 @@ private:
 	PassModuleInfo PMI;
 };
 
-class MDataCollectionPass : public AnalysisInfoMixin<MDataCollectionPass> {
+class MDataCollectionPass : public PassInfoMixin<MDataCollectionPass> {
 public:
 	MDataCollectionPass(PassModuleInfo &PMI) : PMI(PMI) {}
 

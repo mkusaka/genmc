@@ -111,7 +111,7 @@ static auto spinEndsOnConfirmation(CallInst *ci) -> Instruction *
 		return getConfirmationCandidate(i);
 	}
 	if (auto *constant = dyn_cast<Constant>(endValue)) {
-		if (constant->getType()->isIntegerTy() && constant->isZeroValue())
+		if (constant->getType()->isIntegerTy() && constant->isNullValue())
 			return getCommonConfirmationFromPreds(ci->getParent());
 	}
 	return nullptr;
