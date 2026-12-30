@@ -1663,7 +1663,8 @@ void Interpreter::visitAtomicRMWInst(AtomicRMWInst &I)
 	auto val = GV_TO_SVAL(getOperandValue(I.getValOperand(), SF), typ);
 	auto size = getTypeSize(typ);
 
-	VERIFY(typ->isIntegerTy());
+	VERIFY(typ->isIntegerTy() ||
+	       (typ->isPointerTy() && I.getOperation() == AtomicRMWInst::BinOp::Xchg));
 
 	WARN_ON_ONCE(I.getOperation() == AtomicRMWInst::BinOp::Xchg && getDepTracker(),
 		     "unsupported-xchg-deps",
