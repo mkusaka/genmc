@@ -288,8 +288,12 @@ static auto getRecastedOperands(MemCpyInst *MI, IRBuilder<> &builder) -> std::pa
 		IntegerType::get(builder.getContext(), indexSize),
 		APInt(indexSize, 0))}; // Ex: getelementptr %type, %ptr, i32 0
 
-	/* Case src->dst */
-	if (isPromotableMemIntrinsicOperand(dst)) {
+	/* Clang 23 can address a whole field with an i8 GEP. In that case use
+	 * the source layout rather than treating the field as a single byte. */
+	auto *gep = dyn_cast<GetElementPtrInst>(dst);
+	bool byteOffset = gep && gep->getResultElementType()->isIntegerTy(8) &&
+			  cast<ConstantInt>(MI->getLength())->getZExtValue() > 1;
+	if (isPromotableMemIntrinsicOperand(dst) && !byteOffset) {
 		src = CAST_PTR_TO_TYPE_THROUGH_INT(builder, src, dst->getType(), dataLayout);
 		return {builder.CreateGEP(getPromotionGEPType(dst), src, ArrayRef(gepArgs)), dst};
 	}
